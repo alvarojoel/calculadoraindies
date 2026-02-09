@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Indies</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#0f172a;
+      --card:#0b1226cc;
+      --stroke:#1f2a44;
+      --text:#e7ecff;
+      --muted:#a9b3d6;
+
+      --indie:#34d399;
+      --aa:#60a5fa;
+      --aaa:#fb7185;
+
+      --accent:#60a5fa;
+      --accent2:#a78bfa;
+      --shadow: 0 20px 55px rgba(0,0,0,.48);
+      --radius:18px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, rgba(96,165,250,.20), transparent 60%),
+        radial-gradient(900px 600px at 80% 20%, rgba(167,139,250,.18), transparent 60%),
+        radial-gradient(800px 600px at 50% 100%, rgba(52,211,153,.12), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom: 18px;
+    }
+
+    h1{
+      margin:0;
+      font-size: clamp(22px, 4vw, 36px);
+      letter-spacing:-.02em;
+      line-height:1.1;
+    }
+
+    .sub{
+      margin-top: 8px;
+      color: var(--muted);
+      max-width: 82ch;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .pill{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding: 10px 12px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      border-radius: 999px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      font-size: 12px;
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(96,165,250,.12);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 16px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-1px -1px auto -1px;
+      height: 74px;
+      background: linear-gradient(90deg, rgba(96,165,250,.18), rgba(167,139,250,.18), rgba(52,211,153,.12));
+      pointer-events:none;
+    }
+
+    .card-header{
+      padding: 18px 18px 12px;
+      position:relative;
+    }
+
+    .card-title{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:-.01em;
+    }
+    .card-desc{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.42;
+    }
+
+    .card-body{ padding: 14px 18px 18px; }
+
+    .row{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.16);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+    .row:last-child{ margin-bottom:0; }
+
+    .label{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      min-width: 260px;
+    }
+    .label .name{
+      font-weight: 720;
+      font-size: 13px;
+    }
+    .label .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.35;
+    }
+
+    .weight{
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.03);
+      white-space:nowrap;
+    }
+
+    input[type="text"], input[type="number"]{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none;
+    }
+    input[type="number"]{ max-width: 240px; }
+
+    input[type="text"]::placeholder, input[type="number"]::placeholder{
+      color: rgba(169,179,214,.7);
+    }
+
+    .top-form{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .inline-two{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items:stretch;
+    }
+    @media (max-width: 560px){
+      .inline-two{ grid-template-columns: 1fr; }
+      input[type="number"]{ max-width: none; }
+    }
+
+    .img-uploader{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.16);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .thumb{
+      width: 74px;
+      height: 74px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      flex: 0 0 auto;
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+    .thumb .ph{
+      color: var(--muted);
+      font-size: 11px;
+      text-align:center;
+      padding: 8px;
+      line-height:1.2;
+    }
+
+    .upload-controls{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      flex: 1 1 auto;
+      min-width: 220px;
+    }
+
+    .filebtn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: .2s ease;
+      font-weight: 700;
+      width: fit-content;
+      user-select:none;
+    }
+    .filebtn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+
+    .filemeta{
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.3;
+    }
+
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .switch{
+      width: 54px; height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      position:relative;
+      cursor:pointer;
+      flex: 0 0 auto;
+      transition: .2s ease;
+    }
+    .switch .knob{
+      width: 24px; height: 24px;
+      border-radius: 999px;
+      position:absolute;
+      top: 2.5px; left: 3px;
+      background: rgba(255,255,255,.88);
+      transition: .2s ease;
+      box-shadow: 0 8px 18px rgba(0,0,0,.35);
+    }
+    .switch[data-on="true"]{
+      background: linear-gradient(135deg, rgba(96,165,250,.85), rgba(167,139,250,.85));
+      border-color: rgba(255,255,255,.25);
+    }
+    .switch[data-on="true"] .knob{ left: 26px; }
+
+    .right{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+      min-width: 270px;
+    }
+
+    .hr{
+      height:1px;
+      background: rgba(255,255,255,.08);
+      margin: 12px 0;
+    }
+
+    .small{
+      font-size: 12px;
+      color: var(--muted);
+      line-height:1.45;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+    }
+    button{
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition: .2s ease;
+      font-weight: 750;
+    }
+    button:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+    button.primary{
+      background: linear-gradient(135deg, rgba(96,165,250,.88), rgba(167,139,250,.88));
+      border-color: rgba(255,255,255,.22);
+    }
+    button.danger{
+      background: rgba(251,113,133,.12);
+      border-color: rgba(251,113,133,.25);
+    }
+
+    /* RESULTADO: más vistoso */
+    .result-hero{
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      border: 1px solid rgba(255,255,255,.10);
+      background:
+        radial-gradient(650px 220px at 30% 0%, rgba(96,165,250,.20), transparent 55%),
+        radial-gradient(550px 220px at 70% 0%, rgba(167,139,250,.18), transparent 55%),
+        rgba(0,0,0,.18);
+      box-shadow: 0 16px 45px rgba(0,0,0,.35);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .result-top{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom: 10px;
+    }
+
+    .hero-left{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width: 260px;
+    }
+
+    .hero-thumb{
+      width: 62px;
+      height: 62px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      flex: 0 0 auto;
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+    .hero-thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+    .hero-thumb .ph{
+      color: var(--muted);
+      font-size: 11px;
+      text-align:center;
+      padding: 6px;
+      line-height:1.2;
+    }
+
+    .hero-title{
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+    .hero-title .label{
+      min-width: unset;
+    }
+    .hero-title .name2{
+      font-weight: 850;
+      letter-spacing:-.02em;
+      font-size: 16px;
+    }
+    .hero-title .sub2{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.25;
+    }
+
+    .big-score{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+    }
+    .big-score .num{
+      font-size: 54px;
+      font-weight: 900;
+      letter-spacing:-.04em;
+      line-height:1;
+      text-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .big-score .txt{
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .rank-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: .02em;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      position:relative;
+      overflow:hidden;
+      text-transform: uppercase;
+      width: fit-content;
+    }
+    .rank-badge::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(280px 120px at 30% 30%, rgba(255,255,255,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .rank-dot{
+      width:12px;height:12px;border-radius:999px;
+      box-shadow: 0 0 0 6px rgba(255,255,255,.08);
+    }
+
+    .thermo{
+      margin-top: 12px;
+      padding: 12px 12px 10px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .bar{
+      height: 18px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg,
+          rgba(52,211,153,.95) 0%,
+          rgba(52,211,153,.95) 48%,
+          rgba(96,165,250,.95) 70%,
+          rgba(251,113,133,.95) 100%);
+      position:relative;
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.15);
+    }
+
+    .marker{
+      position:absolute;
+      top: -10px;
+      width: 3px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 8px 18px rgba(0,0,0,.45);
+    }
+    .marker::after{
+      content:"";
+      position:absolute;
+      top: -7px;
+      left: -7px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 8px 18px rgba(0,0,0,.45);
+    }
+
+    .ticks{
+      display:flex;
+      justify-content:space-between;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .breakdown{
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size: 13px;
+      line-height:1.5;
+    }
+
+    .range-box{
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .range-box h3{
+      margin:0 0 8px;
+      font-size: 14px;
+      letter-spacing:-.01em;
+    }
+    .ranges{
+      display:grid;
+      gap:8px;
+    }
+    .range{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding: 10px 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.14);
+    }
+    .range .chip{
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 850;
+      letter-spacing:.02em;
+      color: rgba(255,255,255,.95);
+      border: 1px solid rgba(255,255,255,.14);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .range .txt{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.45;
+    }
+
+    .footnote{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Calculadora de Indies</h1>
+        
+      </div>
+      <div class="pill"><span class="dot"></span> Modelo Ronald</div>
+    </div>
+
+    <div class="grid">
+      <!-- ENTRADAS -->
+      <div class="card">
+        <div class="card-header">
+          <p class="card-title">Información del juego</p>
+          
+        </div>
+        <div class="card-body">
+          <div class="top-form">
+            <input id="gameName" type="text" placeholder="Nombre del juego (por ejemplo, Hollow Knight)" />
+
+            <div class="img-uploader">
+              <div class="thumb" id="thumb">
+                <img id="thumbImg" alt="Imagen del juego" />
+                <div class="ph" id="thumbPh">Carga una imagen del juego</div>
+              </div>
+
+              <div class="upload-controls">
+                <label class="filebtn" for="gameImage">Seleccionar imagen</label>
+                <input id="gameImage" type="file" accept="image/*" style="display:none" />
+                <div class="filemeta" id="fileMeta">
+                  Puedes usar un póster o portada.
+                </div>
+              </div>
+
+              <button class="danger" id="clearImgBtn" type="button">Quitar</button>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- 3 -->
+          <div class="row">
+            <div class="label">
+              <div class="name">Tiene distribuidora</div>
+              <div class="hint">Existe una compañía externa que publica o distribuye formalmente el juego.</div>
+            </div>
+            <div class="right">
+              <span class="weight">3 puntos</span>
+              <div class="switch" data-target="hasPublisher" data-on="false"><div class="knob"></div></div>
+              <input id="hasPublisher" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Tiene versión física de lanzamiento</div>
+              <div class="hint">Salida física como parte del lanzamiento.</div>
+            </div>
+            <div class="right">
+              <span class="weight">3 puntos</span>
+              <div class="switch" data-target="hasPhysical" data-on="false"><div class="knob"></div></div>
+              <input id="hasPhysical" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Tiene una empresa matriz</div>
+              <div class="hint">El estudio pertenece o está controlado por una compañía mayor.</div>
+            </div>
+            <div class="right">
+              <span class="weight">3 puntos</span>
+              <div class="switch" data-target="hasParent" data-on="false"><div class="knob"></div></div>
+              <input id="hasParent" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- 2 escalado -->
+          <div class="row">
+            <div class="label">
+              <div class="name">Tamaño del equipo</div>
+              <div class="hint">
+                Se asignan puntos a partir de veinte personas, el puntaje sube uno mas por cada diez personas adicionales.
+              </div>
+            </div>
+            <div class="right">
+              <span class="weight">Puntos escalables</span>
+              <input id="team" type="number" min="0" step="1" placeholder="Cantidad de personas" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Outsourcing</div>
+              <div class="hint">
+                Se asignan puntos por tener trabajo externo, el puntaje sube uno mas por cada cien personas adicionales.
+              </div>
+            </div>
+            <div class="right">
+              <span class="weight">Puntos escalables</span>
+              <input id="outsourcing" type="number" min="0" step="1" placeholder="Cantidad de personas" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Presupuesto</div>
+              <div class="hint">
+                Estimación del presupuesto en millones de dólares. Suma puntos si es mayor a un millon de dolares y el puntaje sube un punto mas por cada 10 millones adicionales.
+              </div>
+            </div>
+            <div class="right">
+              <span class="weight">Puntos escalables</span>
+              <input id="budget" type="number" min="0" step="0.1" placeholder="Millones de dólares" />
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- 1 -->
+          <div class="row">
+            <div class="label">
+              <div class="name">Dependencia creativa</div>
+              <div class="hint">La dirección creativa está condicionada por una propiedad intelectual ajena o lineamientos externos.</div>
+            </div>
+            <div class="right">
+              <span class="weight">1 punto</span>
+              <div class="switch" data-target="depCreative" data-on="false"><div class="knob"></div></div>
+              <input id="depCreative" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Dependencia estética</div>
+              <div class="hint">El estilo visual o de presentación está fuertemente guiado por exigencias de marca o mercado.</div>
+            </div>
+            <div class="right">
+              <span class="weight">1 punto</span>
+              <div class="switch" data-target="depAesthetic" data-on="false"><div class="knob"></div></div>
+              <input id="depAesthetic" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="label">
+              <div class="name">Dependencia cultural</div>
+              <div class="hint">Se apoya directamente en una franquicia conocida, licencia o nostalgia cultural establecida.</div>
+            </div>
+            <div class="right">
+              <span class="weight">1 punto</span>
+              <div class="switch" data-target="depCultural" data-on="false"><div class="knob"></div></div>
+              <input id="depCultural" type="hidden" value="0"/>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="copyBtn" type="button">Copiar resumen</button>
+            <button id="resetBtn" type="button">Reiniciar</button>
+          </div>
+
+          <div class="footnote">
+            Nota: la escala es una aproximación. Algunos juegos pueden tener características mixtas y requerir interpretación adicional.
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="card">
+        <div class="card-header">
+          <p class="card-title">Resultado final</p>
+          <p class="card-desc">
+            El puntaje total se interpreta en tres niveles "indie", "AA" y "AAA".
+          </p>
+        </div>
+
+        <div class="card-body">
+          <div class="result-hero">
+            <div class="result-top">
+              <div class="hero-left">
+                <div class="hero-thumb" id="heroThumb">
+                  <img id="heroImg" alt="Imagen del juego" />
+                  <div class="ph" id="heroPh">Sin imagen</div>
+                </div>
+
+                <div class="hero-title">
+                  <div class="name2" id="heroName">Juego sin nombre</div>
+                  <div class="sub2" id="heroSubtitle">Completa los parámetros para ver el desglose.</div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-end;">
+                <div class="big-score">
+                  <div class="num" id="scoreNum">0</div>
+                  <div class="txt">puntos</div>
+                </div>
+                <div class="rank-badge" id="rankBadge">
+                  <span class="rank-dot" id="rankDot"></span>
+                  <span id="rankText">Indie</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="thermo">
+              <div class="bar" aria-label="Escala de puntaje">
+                <div class="marker" id="marker" style="left:0%"></div>
+              </div>
+              <div class="ticks">
+                <span>0</span>
+                <span>9</span>
+                <span>18</span>
+                <span>18 o más</span>
+              </div>
+            </div>
+
+            <div class="breakdown" id="breakdown">
+              Completa los parámetros para ver el desglose.
+            </div>
+
+            <div class="range-box">
+              <h3>Cómo interpretar los rangos</h3>
+              <div class="ranges">
+                <div class="range">
+                  <div class="chip" style="background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.30);">Indie</div>
+                  <div class="txt">
+                    Desde cero hasta menos de nueve puntos. Normalmente refleja equipos pequeños, control creativo más directo y recursos
+                    limitados. Puede existir colaboración externa, pero sin señales fuertes de estructura corporativa grande.
+                  </div>
+                </div>
+                <div class="range">
+                  <div class="chip" style="background: rgba(96,165,250,.16); border-color: rgba(96,165,250,.30);">AA</div>
+                  <div class="txt">
+                    Desde nueve hasta menos de dieciocho puntos. Suele indicar mayor estructura, más personal, presupuesto más notorio
+                    o participación de terceros que amplían el alcance. No necesariamente es masivo, pero se acerca a producción media.
+                  </div>
+                </div>
+                <div class="range">
+                  <div class="chip" style="background: rgba(251,113,133,.16); border-color: rgba(251,113,133,.30);">AAA</div>
+                  <div class="txt">
+                    Dieciocho puntos o más. Típicamente implica presupuesto alto, equipos muy grandes, outsourcing abundante y una estructura
+                    corporativa robusta. Es el perfil más cercano a una gran producción comercial.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+    function num(v){ v = Number(v); return Number.isFinite(v) ? v : 0; }
+
+    // Switch toggles
+    function setSwitch(sw, on){
+      sw.dataset.on = on ? "true" : "false";
+      const target = sw.dataset.target;
+      $(target).value = on ? "1" : "0";
+      recalc();
+    }
+
+    document.querySelectorAll(".switch").forEach(sw => {
+      sw.addEventListener("click", () => {
+        const on = sw.dataset.on === "true";
+        setSwitch(sw, !on);
+      });
+    });
+
+    // Inputs recalc
+    ["gameName","budget","team","outsourcing"].forEach(id => {
+      $(id).addEventListener("input", recalc);
+    });
+
+    // Scoring rules (internally we keep the same idea, but the UI avoids symbols)
+    function score3(flag){ return flag ? 3 : 0; }
+    function score1(flag){ return flag ? 1 : 0; }
+
+    // Budget: base 2 if above 1, then add 1 each 10 above 1
+    function scoreBudget(millions){
+      if (millions <= 1) return 0;
+      const extra = Math.floor((millions - 1) / 10);
+      return 2 + extra;
+    }
+
+    // Team: base 2 if at least 20, then add 1 each 10 above 20
+    function scoreTeam(size){
+      if (size < 20) return 0;
+      const extra = Math.floor((size - 20) / 10);
+      return 2 + extra;
+    }
+
+    // Outsourcing: base 2 if above 0, then add 1 each 100
+    function scoreOutsourcing(people){
+      if (people <= 0) return 0;
+      const extra = Math.floor(people / 100);
+      return 2 + extra;
+    }
+
+    // Category ranges requested:
+    // 0..8 Indie, 9..17 AA, 18+ AAA
+    function category(score){
+      if (score >= 18) return {name:"AAA", color:getComputedStyle(document.documentElement).getPropertyValue("--aaa").trim()};
+      if (score >= 9)  return {name:"AA",  color:getComputedStyle(document.documentElement).getPropertyValue("--aa").trim()};
+      return {name:"Indie", color:getComputedStyle(document.documentElement).getPropertyValue("--indie").trim()};
+    }
+
+    function markerPos(score){
+      // Show up to 18 on the bar, clamp higher values
+      const s = clamp(score, 0, 18);
+      return (s / 18) * 100;
+    }
+
+    function recalc(){
+      const name = $("gameName").value.trim();
+      const budget = num($("budget").value);
+      const team = num($("team").value);
+      const outsourcing = num($("outsourcing").value);
+
+      const hasPublisher = $("hasPublisher").value === "1";
+      const hasPhysical = $("hasPhysical").value === "1";
+      const hasParent = $("hasParent").value === "1";
+
+      const depCreative = $("depCreative").value === "1";
+      const depAesthetic = $("depAesthetic").value === "1";
+      const depCultural = $("depCultural").value === "1";
+
+      const pPublisher = score3(hasPublisher);
+      const pPhysical  = score3(hasPhysical);
+      const pParent    = score3(hasParent);
+
+      const pBudget = scoreBudget(budget);
+      const pTeam = scoreTeam(team);
+      const pOut = scoreOutsourcing(outsourcing);
+
+      const pDepC = score1(depCreative);
+      const pDepA = score1(depAesthetic);
+      const pDepU = score1(depCultural);
+
+      const total = pPublisher + pPhysical + pParent + pBudget + pTeam + pOut + pDepC + pDepA + pDepU;
+
+      // Hero name
+      $("heroName").textContent = name ? name : "Juego sin nombre";
+
+      // Subtitle with quick reading
+      const cat = category(total);
+      $("heroSubtitle").textContent =
+        cat.name === "Indie"
+          ? "Puntaje bajo: normalmente coincide con un perfil más independiente."
+          : cat.name === "AA"
+            ? "Puntaje intermedio: suele indicar producción media con más estructura."
+            : "Puntaje alto: tiende a reflejar una producción grande y estructurada.";
+
+      // Score
+      $("scoreNum").textContent = total;
+
+      // Badge styling
+      $("rankText").textContent = cat.name;
+      $("rankDot").style.background = cat.color;
+      $("rankBadge").style.borderColor = cat.name === "AAA" ? "rgba(251,113,133,.28)"
+                                : cat.name === "AA"  ? "rgba(96,165,250,.28)"
+                                                     : "rgba(52,211,153,.28)";
+      $("rankBadge").style.background = cat.name === "AAA" ? "rgba(251,113,133,.12)"
+                                : cat.name === "AA"  ? "rgba(96,165,250,.12)"
+                                                     : "rgba(52,211,153,.12)";
+
+      // Marker
+      $("marker").style.left = `calc(${markerPos(total)}% - 1px)`;
+
+      // Breakdown
+      const details = [];
+      details.push(`<span style="color:var(--text);font-weight:850">Desglose del puntaje</span>`);
+      details.push(`Estructura: distribuidora ${pPublisher}, físico ${pPhysical}, matriz ${pParent}.`);
+      details.push(`Recursos: presupuesto ${pBudget}, equipo ${pTeam}, outsourcing ${pOut}.`);
+      details.push(`Dependencias: creativa ${pDepC}, estética ${pDepA}, cultural ${pDepU}.`);
+
+      const data = [];
+      if (budget) data.push(`Presupuesto: ${budget} millones`);
+      if (team) data.push(`Equipo: ${team} personas`);
+      if (outsourcing) data.push(`Outsourcing: ${outsourcing} personas`);
+
+      if (data.length){
+        details.push(`<br><span style="color:var(--muted)">Datos ingresados:</span> ${data.join(" · ")}`);
+      }
+
+      $("breakdown").innerHTML = details.join("<br>");
+    }
+
+    // Image upload preview (local only)
+    const fileInput = $("gameImage");
+    const thumbImg = $("thumbImg");
+    const thumbPh = $("thumbPh");
+    const heroImg = $("heroImg");
+    const heroPh = $("heroPh");
+    const fileMeta = $("fileMeta");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file){
+        clearImage();
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      thumbImg.src = url;
+      heroImg.src = url;
+
+      thumbImg.style.display = "block";
+      heroImg.style.display = "block";
+      thumbPh.style.display = "none";
+      heroPh.style.display = "none";
+
+      fileMeta.textContent = `Imagen cargada: ${file.name}`;
+    });
+
+    function clearImage(){
+      thumbImg.src = "";
+      heroImg.src = "";
+      thumbImg.style.display = "none";
+      heroImg.style.display = "none";
+      thumbPh.style.display = "block";
+      heroPh.style.display = "block";
+      fileMeta.textContent = "Puedes usar un póster o portada. La imagen solo se muestra aquí y no se sube a ningún servidor.";
+      fileInput.value = "";
+    }
+
+    $("clearImgBtn").addEventListener("click", () => clearImage());
+
+    // Copy summary
+    $("copyBtn").addEventListener("click", async () => {
+      recalc();
+      const name = $("gameName").value.trim() || "Juego sin nombre";
+      const total = Number($("scoreNum").textContent);
+      const cat = $("rankText").textContent;
+
+      const budget = num($("budget").value);
+      const team = num($("team").value);
+      const outsourcing = num($("outsourcing").value);
+
+      const flag = (id) => $(id).value === "1";
+
+      const text =
+`Juego: ${name}
+Puntaje total: ${total}
+Clasificación: ${cat}
+
+Estructura
+- Tiene distribuidora: ${flag("hasPublisher") ? "Sí" : "No"}
+- Tiene versión física de lanzamiento: ${flag("hasPhysical") ? "Sí" : "No"}
+- Tiene empresa matriz: ${flag("hasParent") ? "Sí" : "No"}
+
+Recursos
+- Presupuesto en millones de dólares: ${budget || 0}
+- Tamaño del equipo en personas: ${team || 0}
+- Outsourcing en personas: ${outsourcing || 0}
+
+Dependencias
+- Dependencia creativa: ${flag("depCreative") ? "Sí" : "No"}
+- Dependencia estética: ${flag("depAesthetic") ? "Sí" : "No"}
+- Dependencia cultural: ${flag("depCultural") ? "Sí" : "No"}
+`;
+
+      try{
+        await navigator.clipboard.writeText(text);
+        $("copyBtn").textContent = "Copiado";
+        setTimeout(() => $("copyBtn").textContent = "Copiar resumen", 1200);
+      }catch{
+        alert("No se pudo copiar automáticamente. Copia manualmente desde esta página si lo necesitas.");
+      }
+    });
+
+    // Reset
+    $("resetBtn").addEventListener("click", () => {
+      $("gameName").value = "";
+      $("budget").value = "";
+      $("team").value = "";
+      $("outsourcing").value = "";
+
+      document.querySelectorAll(".switch").forEach(sw => setSwitch(sw, false));
+      clearImage();
+      recalc();
+    });
+
+    // Init
+    recalc();
+  </script>
+</body>
+</html>
